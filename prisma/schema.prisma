@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model EventLog {
+  id         String   @id @default(cuid())
+  name       String
+  uploadedAt DateTime @default(now())
+  events     Event[]
+}
+
+model Event {
+  id                   String   @id @default(cuid())
+  logId                String
+  log                  EventLog @relation(fields: [logId], references: [id], onDelete: Cascade)
+  caseId               String
+  activity             String
+  timestamp            DateTime
+  cost                 Float    @default(0.0)
+  resource             String   @default("System")
+  additionalAttributes String   @default("{}")
+
+  @@index([logId])
+  @@index([caseId])
+  @@index([timestamp])
+}
